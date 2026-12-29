@@ -31,12 +31,13 @@ def get_matrix_from_md(stream: TextIO) -> Matrix:
     """Return a matrix of values from an input stream containing a markdown table."""
     matrix: Matrix = []
 
-    for idx, line in enumerate(stream):
+    rows = (line.strip(' \t\r\n') for line in stream)
+    for idx, row in enumerate(filter(None, rows)):
         if idx == 1:
             continue
 
-        cols = line.split(__SEPARATOR_PIPE)
-        matrix.append([col.strip(' \r\n') for col in cols][1 : len(cols) - 1])
+        row = row.removeprefix(__SEPARATOR_PIPE).removesuffix(__SEPARATOR_PIPE)
+        matrix.append([col.strip(' ') for col in row.split(__SEPARATOR_PIPE)])
 
     return matrix
 
