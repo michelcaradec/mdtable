@@ -51,3 +51,12 @@ class MarkdownInputTests(unittest.TestCase):
                                 ['', '', ''],
                             ],
                         )
+
+    def test_escaped_pipes(self) -> None:
+        """Ignore escaped pipes when parsing columns."""
+        table = io.StringIO(
+            'ID | Item\n'
+            '---|---\n'
+            '1 | Apples \\| Oranges\n'
+        )
+        self.assertEqual(get_matrix_from_md(table), [['ID', 'Item'], ['1', r'Apples \| Oranges']])
