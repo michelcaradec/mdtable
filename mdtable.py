@@ -1,5 +1,6 @@
 import csv
 import io
+import re
 import sys
 from typing import (
     Generator,
@@ -13,6 +14,7 @@ Matrix = List[MatrixRow]
 ColumnStore = List[List[str]]
 
 __SEPARATOR_PIPE = '|'
+__PATTERN_SEPARATOR_PIPE = re.compile(rf'(?<!\\)\{__SEPARATOR_PIPE}')
 
 
 def get_matrix_from_csv(
@@ -49,7 +51,7 @@ def get_matrix_from_md(stream: TextIO) -> Matrix:
             continue
 
         row = row.removeprefix(row_prefix).removesuffix(row_suffix)
-        matrix.append([col.strip(' ') for col in row.split(__SEPARATOR_PIPE)])
+        matrix.append([col.strip(' ') for col in re.split(__PATTERN_SEPARATOR_PIPE, row)])
 
     return matrix
 
@@ -71,7 +73,7 @@ def get_column_store_from_matrix(
     return columns
 
 
-__MARKDOWN_ESCAPE_CHAR = '\\`*_{}[]()#+-.!'
+__MARKDOWN_ESCAPE_CHAR = '\\`*_{}[]()#+-.!|'
 
 
 def get_escaped_string(
