@@ -2,7 +2,9 @@ import csv
 import io
 import sys
 from typing import (
+    Generator,
     List,
+    Literal,
     TextIO,
 )
 
@@ -31,7 +33,7 @@ def get_matrix_from_md(stream: TextIO) -> Matrix:
     """Return a matrix of values from an input stream containing a markdown table."""
     matrix: Matrix = []
 
-    rows = (line.strip(' \t\r\n') for line in stream)
+    rows: Generator[str, None, None] = (line.strip(' \t\r\n') for line in stream)
     for idx, row in enumerate(filter(None, rows)):
         if idx == 1:
             continue
@@ -129,19 +131,19 @@ def get_csv_table(
 
 def main(args: List[str]) -> None:
     """Main function."""
-    formatted = True
-    escape = False
-    input_type = 'csv'
-    output_type = 'md'
-    separator = ';'
+    formatted: bool = True
+    escape: bool = False
+    input_type: Literal['csv', 'md'] = 'csv'
+    output_type: Literal['csv', 'md'] = 'md'
+    separator: str = ';'
 
     for arg in args:
         if arg == '-mini':
             formatted = False
         elif arg.startswith('-in:'):
-            input_type = arg[4:].lower()
+            input_type = arg[4:].lower()  # type: ignore
         elif arg.startswith('-out:'):
-            output_type = arg[5:].lower()
+            output_type = arg[5:].lower()  # type: ignore
         elif arg.startswith('-separator:'):
             separator = arg[11:]
         elif arg.startswith('-escape'):
