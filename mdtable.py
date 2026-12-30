@@ -73,7 +73,7 @@ def get_column_store_from_matrix(
     return columns
 
 
-__MARKDOWN_ESCAPE_CHAR = '\\`*_{}[]()#+-.!'
+__MARKDOWN_ESCAPE_CHAR = '\\`*_{}[]()#+-.!|'
 
 
 def get_escaped_string(
