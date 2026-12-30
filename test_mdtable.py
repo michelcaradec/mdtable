@@ -12,7 +12,11 @@ class MarkdownInputTests(unittest.TestCase):
         for left in ('', '|'):
             for right in ('', '|'):
                 with self.subTest(left=left, right=right):
-                    table = io.StringIO(f'{left} ID | Item {right}\n---|---\n1 | Apples\n')
+                    table = io.StringIO(
+                        f'{left} ID | Item {right}\n'
+                        f'{left}---|---{right}\n'
+                        f'{left}1 | Apples{right}\n'
+                    )
                     self.assertEqual(get_matrix_from_md(table), [['ID', 'Item'], ['1', 'Apples']])
 
     def test_empty_outer_cells(self) -> None:
