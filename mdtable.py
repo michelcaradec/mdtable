@@ -2,7 +2,9 @@ import csv
 import io
 import sys
 from typing import (
+    Generator,
     List,
+    Literal,
     TextIO,
 )
 
@@ -30,13 +32,23 @@ def get_matrix_from_csv(
 def get_matrix_from_md(stream: TextIO) -> Matrix:
     """Return a matrix of values from an input stream containing a markdown table."""
     matrix: Matrix = []
+    row_prefix: str
+    row_suffix: str
 
-    rows = (line.strip(' \t\r\n') for line in stream)
+    rows: Generator[str, None, None] = (line.strip(' \t\r\n') for line in stream)
     for idx, row in enumerate(filter(None, rows)):
-        if idx == 1:
+        if idx == 0:
+            # Headers
+            # The presence of boundary pipes on the header drives the parsing of the rows.
+            # If boundary pipes are present on the header, they also must be present on the rows.
+            # This allows having empty boundary cells with no boundary pipes.
+            row_prefix = __SEPARATOR_PIPE if row.startswith(__SEPARATOR_PIPE) else ''
+            row_suffix = __SEPARATOR_PIPE if row.endswith(__SEPARATOR_PIPE) else ''
+        elif idx == 1:
+            # Headers horizontal separator
             continue
 
-        row = row.removeprefix(__SEPARATOR_PIPE).removesuffix(__SEPARATOR_PIPE)
+        row = row.removeprefix(row_prefix).removesuffix(row_suffix)
         matrix.append([col.strip(' ') for col in row.split(__SEPARATOR_PIPE)])
 
     return matrix
@@ -129,19 +141,19 @@ def get_csv_table(
 
 def main(args: List[str]) -> None:
     """Main function."""
-    formatted = True
-    escape = False
-    input_type = 'csv'
-    output_type = 'md'
-    separator = ';'
+    formatted: bool = True
+    escape: bool = False
+    input_type: Literal['csv', 'md'] = 'csv'
+    output_type: Literal['csv', 'md'] = 'md'
+    separator: str = ';'
 
     for arg in args:
         if arg == '-mini':
             formatted = False
         elif arg.startswith('-in:'):
-            input_type = arg[4:].lower()
+            input_type = arg[4:].lower()  # type: ignore
         elif arg.startswith('-out:'):
-            output_type = arg[5:].lower()
+            output_type = arg[5:].lower()  # type: ignore
         elif arg.startswith('-separator:'):
             separator = arg[11:]
         elif arg.startswith('-escape'):
