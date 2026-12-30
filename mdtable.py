@@ -32,13 +32,23 @@ def get_matrix_from_csv(
 def get_matrix_from_md(stream: TextIO) -> Matrix:
     """Return a matrix of values from an input stream containing a markdown table."""
     matrix: Matrix = []
+    row_prefix: str
+    row_suffix: str
 
     rows: Generator[str, None, None] = (line.strip(' \t\r\n') for line in stream)
     for idx, row in enumerate(filter(None, rows)):
-        if idx == 1:
+        if idx == 0:
+            # Headers
+            # The presence of boundary pipes on the header drives the parsing of the rows.
+            # If boundary pipes are present on the header, they also must be present on the rows.
+            # This allows having empty boundary cells with no boundary pipes.
+            row_prefix = __SEPARATOR_PIPE if row.startswith(__SEPARATOR_PIPE) else ''
+            row_suffix = __SEPARATOR_PIPE if row.endswith(__SEPARATOR_PIPE) else ''
+        elif idx == 1:
+            # Headers horizontal separator
             continue
 
-        row = row.removeprefix(__SEPARATOR_PIPE).removesuffix(__SEPARATOR_PIPE)
+        row = row.removeprefix(row_prefix).removesuffix(row_suffix)
         matrix.append([col.strip(' ') for col in row.split(__SEPARATOR_PIPE)])
 
     return matrix
